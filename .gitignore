@@ -1,26 +1,60 @@
-# Angular specific
-/dist/
-/out-tsc/
-/tmp/
-/coverage/
-/e2e/test-output/
-/.angular/
+# Secrets / environment (never commit ArcGIS or JWT keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Angular
+node_modules/
+dist/
+out-tsc/
 .angular/
-
-# Node modules and dependency files
-/node_modules/
-
-# Environment files
-/.env
-
-# Angular CLI and build artefacts
+.ng/
 /.angular-cli.json
-/.ng/
-
-# TypeScript cache
+/tmp/
+coverage/
+/e2e/test-output/
 *.tsbuildinfo
-
-# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Python / Flask
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+instance/
+
+# Local databases and logs
+*.sqlite3
+*.db
+*.log
+
+# End-to-end test output
+playwright-report/
+test-results/
+cypress/videos/
+cypress/screenshots/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Local project documentation (not versioned)
+/doc/
