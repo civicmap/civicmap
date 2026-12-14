@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.toolbar {
+  flex: none;
+  gap: 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.brand {
+  color: var(--mat-sys-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+
+  a {
+    flex: none;
+  }
+
+  .active {
+    background: var(--mat-sys-secondary-container);
+  }
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
