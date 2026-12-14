@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  position: relative;
+  height: 100%;
+}
+
+arcgis-map {
+  display: block;
+  height: 100%;
+}
+
+.notice {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+}
+
+.error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
