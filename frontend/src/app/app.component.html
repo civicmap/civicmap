@@ -1,0 +1,17 @@
+<mat-toolbar class="toolbar">
+  <a class="brand" routerLink="/">CivicMAP</a>
+
+  <nav class="links" aria-label="Navigare principală">
+    @for (link of links; track link.path) {
+      <a mat-button [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+
+  <a mat-flat-button routerLink="/autentificare">Autentificare</a>
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet />
+</main>
