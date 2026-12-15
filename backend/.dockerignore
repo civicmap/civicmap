@@ -1,0 +1,6 @@
+**/.env
+**/.venv/
+**/__pycache__/
+# models.py importă codurile de status din schema.py; restul scripturilor ArcGIS nu intră în imagine.
+feature_layer/*
+!feature_layer/schema.py
