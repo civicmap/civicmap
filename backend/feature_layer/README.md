@@ -51,6 +51,36 @@ serviciul în folderul rădăcină al contului, deci nu îl mutați în alt fold
 
 Pentru T08 și T28 sunt necesare valorile `Item ID` și `URL strat` afișate la final.
 
+## View-ul cu raportările publice (T28)
+
+`public_view.py` creează peste stratul de bază un view cu exact ce poate apărea pe harta publică:
+
+- doar citire;
+- doar raportările `VALIDATA`, `IN_LUCRU` și `REZOLVATA`;
+- fără `user_id`;
+- cu fotografiile raportărilor validate, deci adminul respinge pozele cu fețe sau numere de
+  înmatriculare.
+
+Contul este de tip ArcGIS Location Platform, care
+[nu permite partajarea publică](https://location.arcgis.com/help/data-sharing-and-access/) a datelor
+găzduite. De aceea view-ul rămâne **privat**: backend-ul îl citește cu cheia lui și trimite raportările
+hărții (T17). Cheia nu ajunge în browser.
+
+```bash
+python public_view.py seed         # adaugă raportările de test în stratul de bază
+python public_view.py create       # creează view-ul și îl verifică
+python public_view.py verify       # reverifică oricând ce expune view-ul și că este privat
+python public_view.py clear-seed   # șterge doar raportările de test
+```
+
+`seed` se rulează primul: fără raportări `NOUA` sau `RESPINSA` în strat nu se poate dovedi că filtrul
+le ascunde. Datele de test au `user_id` = `test-t28` și descrierea începe cu `[TEST]`. `seed` poate fi
+rulat din nou fără să le dubleze. `create` poate fi și el rulat din nou: reaplică filtrul și câmpurile
+vizibile pe view-ul existent.
+
+Pentru hartă, backend-ul folosește `URL view` afișat la final, nu `URL strat`. Cheia lui are nevoie de
+acces la ambele elemente: scrie în stratul de bază și citește din view.
+
 ## Teste
 
 ```bash
