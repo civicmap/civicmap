@@ -1,0 +1,55 @@
+# Mediul de dezvoltare: docker compose up --build
+services:
+  db:
+    image: postgres:17
+    env_file: backend/.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Rulat doar când volumul pgdata e gol (vezi backend/README.md).
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      retries: 15
+
+  backend:
+    build: ./backend
+    env_file: backend/.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    volumes:
+      - ./backend:/app
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: node:24-slim
+    working_dir: /app
+    # npm ci doar când s-a schimbat package-lock.json.
+    command: >
+      sh -c "cmp -s package-lock.json node_modules/.lock-instalat
+      || (npm ci && cp package-lock.json node_modules/.lock-instalat);
+      exec npx ng serve --host 0.0.0.0"
+    environment:
+      API_URL: http://backend:5000
+      NG_CLI_ANALYTICS: "false"
+    volumes:
+      - ./frontend:/app
+      # În volume separate, ca să nu se amestece cu cele de pe host.
+      - frontend_node_modules:/app/node_modules
+      - frontend_angular_cache:/app/.angular
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  frontend_node_modules:
+  frontend_angular_cache:
