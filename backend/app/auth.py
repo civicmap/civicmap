@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db, jwt
-from .models import ROLE_ADMIN, User
+from .models import MAX_NAME, ROLE_ADMIN, User
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -33,6 +33,13 @@ def credentials_problem(email, password):
         return "Email invalid."
     if not isinstance(password, str) or not MIN_PASSWORD <= len(password) <= MAX_PASSWORD:
         return f"Parola trebuie să aibă între {MIN_PASSWORD} și {MAX_PASSWORD} caractere."
+    return None
+
+
+def name_problem(name):
+    """Mesajul de eroare pentru nume (deja fără spații la capete), sau None dacă e valid."""
+    if not isinstance(name, str) or not 1 <= len(name) <= MAX_NAME:
+        return f"Numele trebuie să aibă între 1 și {MAX_NAME} caractere."
     return None
 
 
@@ -58,11 +65,13 @@ def _body():
 @bp.post("/register")
 def register():
     email, password = _body()
-    problem = credentials_problem(email, password)
+    name = request.get_json().get("name")
+    name = name.strip() if isinstance(name, str) else name
+    problem = name_problem(name) or credentials_problem(email, password)
     if problem:
         abort(400, problem)
 
-    user = User(email=email)
+    user = User(name=name, email=email)
     user.set_password(password)
     db.session.add(user)
     try:

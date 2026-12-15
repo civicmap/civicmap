@@ -18,7 +18,7 @@ Codul backend-ului și al frontend-ului se reîncarcă singur la salvare.
 ```bash
 docker compose down        # oprește containerele, păstrează datele
 docker compose down -v     # oprește containerele și ȘTERGE baza de date
-docker compose exec backend flask --app app create-admin admin@exemplu.ro
+docker compose exec backend flask --app app create-admin admin@exemplu.ro   # cere numele și parola
 docker compose exec backend pytest
 ```
 
@@ -28,6 +28,9 @@ Nu folosim migrări. Schema este în `init.sql`, iar Postgres o rulează **doar 
 când volumul `pgdata` e gol. După o schimbare în `init.sql`, rulați `docker compose down -v`
 (datele se pierd) și porniți din nou. Țineți `init.sql` sincronizat de mână cu `app/models.py`:
 testele folosesc modelele, nu `init.sql`.
+
+Tabele: `users` și `status_history` (istoricul statusurilor raportărilor din ArcGIS, legat
+prin `report_global_id` = GlobalID-ul raportării, fără acolade și cu litere mici).
 
 ## Pornire fără Docker
 
@@ -54,7 +57,7 @@ Toate erorile au forma `{"error": "mesaj"}`.
 
 | Metodă | Cale | Corp | Răspuns |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | `{email, password}` | 201 `{user}`; 400 date invalide; 409 email existent |
+| POST | `/api/auth/register` | `{name, email, password}` | 201 `{user}`; 400 date invalide; 409 email existent |
 | POST | `/api/auth/login` | `{email, password}` | 200 `{access_token, user}`; 401 |
 | GET | `/api/auth/me` | — | 200 `{user}`; 401 |
 

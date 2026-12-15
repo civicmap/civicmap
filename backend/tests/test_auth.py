@@ -6,10 +6,13 @@ from app.models import ROLE_ADMIN, User
 
 EMAIL = "ana@example.com"
 PASSWORD = "parola-sigura"
+NAME = "Ana Popescu"
 
 
-def register(client, email=EMAIL, password=PASSWORD):
-    return client.post("/api/auth/register", json={"email": email, "password": password})
+def register(client, email=EMAIL, password=PASSWORD, name=NAME):
+    return client.post(
+        "/api/auth/register", json={"name": name, "email": email, "password": password}
+    )
 
 
 def login(client, email=EMAIL, password=PASSWORD):
@@ -21,9 +24,10 @@ def bearer(token):
 
 
 def test_register_login_me(client):
-    res = register(client, email="  Ana@Example.com ")
+    res = register(client, email="  Ana@Example.com ", name=f"  {NAME} ")
     assert res.status_code == 201
     user = res.get_json()["user"]
+    assert user["name"] == NAME
     assert user["email"] == EMAIL
     assert user["role"] == "CETATEAN"
     assert len(user["id"]) == 36
@@ -49,6 +53,9 @@ def test_register_validation(client):
     assert register(client, email="nu-e-email").status_code == 400
     assert register(client, password="scurta").status_code == 400
     assert register(client, password=12345678).status_code == 400
+    assert register(client, name="   ").status_code == 400
+    assert register(client, name="a" * 101).status_code == 400
+    assert register(client, name=None).status_code == 400
     assert client.post("/api/auth/register", data="x").status_code == 400
     assert client.post("/api/auth/register", json=[1]).status_code == 400
 
@@ -84,12 +91,13 @@ def test_admin_required(app, client):
 
 def test_create_admin_command(app):
     runner = app.test_cli_runner()
-    res = runner.invoke(args=["create-admin", "Admin@Example.com"], input=f"{PASSWORD}\n{PASSWORD}\n")
+    answers = f"{NAME}\n{PASSWORD}\n{PASSWORD}\n"
+    res = runner.invoke(args=["create-admin", "Admin@Example.com"], input=answers)
     assert res.exit_code == 0, res.output
     admin = db.session.scalar(db.select(User).filter_by(email="admin@example.com"))
-    assert admin.role == ROLE_ADMIN and admin.check_password(PASSWORD)
+    assert admin.role == ROLE_ADMIN and admin.name == NAME and admin.check_password(PASSWORD)
 
-    res = runner.invoke(args=["create-admin", "admin@example.com"], input=f"{PASSWORD}\n{PASSWORD}\n")
+    res = runner.invoke(args=["create-admin", "admin@example.com"], input=answers)
     assert res.exit_code != 0
     assert "Există deja" in res.output
 

@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy import event
 
 from app import create_app
 from app.extensions import db
@@ -15,6 +16,8 @@ def app():
         }
     )
     with app.app_context():
+        # SQLite ignoră FK-urile fără pragma; înainte de prima conexiune.
+        event.listen(db.engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
         db.create_all()
         yield app
 
