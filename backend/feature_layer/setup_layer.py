@@ -31,6 +31,10 @@ class ArcGISError(Exception):
     """Eroare care poate fi afișată utilizatorului (nu conține cheia)."""
 
 
+class ArcGISRefused(ArcGISError):
+    """ArcGIS a răspuns și a refuzat operația (nu este o problemă de rețea)."""
+
+
 class ArcGISClient:
     def __init__(self, portal_url, api_key, session=None):
         self.sharing_url = f"{portal_url.rstrip('/')}/sharing/rest"
@@ -53,7 +57,7 @@ class ArcGISClient:
         if "error" in body:
             error = body["error"]
             details = " ".join(d for d in error.get("details") or [] if d)
-            raise ArcGISError(
+            raise ArcGISRefused(
                 f"ArcGIS a refuzat {url}: [{error.get('code')}] {error.get('message')} {details}".strip()
             )
         return body
@@ -127,14 +131,14 @@ def verify(client, username, name):
     problems = schema_problems(client.post(layer_url))
     if item.get("access") != "private":
         problems.append(f"elementul este partajat ({item.get('access')}), dar conține user_id")
-    if _readable_without_key(client, layer_url):
+    if readable_without_key(client, layer_url):
         problems.append("stratul poate fi citit fără autentificare")
     if problems:
         raise ArcGISError("Stratul nu este corect:\n" + "\n".join(f"  - {p}" for p in problems))
     return item["id"], layer_url
 
 
-def _readable_without_key(client, layer_url):
+def readable_without_key(client, layer_url):
     try:
         client.post(f"{layer_url}/query", anonymous=True, where="1=1", returnCountOnly="true")
     except ArcGISError as error:
@@ -194,6 +198,19 @@ def _object_id(result):
     return result["objectId"]
 
 
+def connect():
+    """Citește .env și întoarce clientul, utilizatorul și numele stratului de bază."""
+    load_dotenv(Path(__file__).with_name(".env"))
+    api_key = os.getenv("ARCGIS_API_KEY", "").strip()
+    if not api_key:
+        raise ArcGISError("Lipsește ARCGIS_API_KEY. Copiază .env.example în .env și completează-l.")
+    name = os.getenv("ARCGIS_SERVICE_NAME") or "civicmap_reports"
+    client = ArcGISClient(os.getenv("ARCGIS_PORTAL_URL") or "https://www.arcgis.com", api_key)
+    username = client.username()
+    print(f"Autentificat ca {username}.")
+    return client, username, name
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -201,15 +218,7 @@ def main():
     parser.add_argument("command", choices=["check", "create", "verify", "smoke-test"])
     command = parser.parse_args().command
 
-    load_dotenv(Path(__file__).with_name(".env"))
-    api_key = os.getenv("ARCGIS_API_KEY", "").strip()
-    if not api_key:
-        raise ArcGISError("Lipsește ARCGIS_API_KEY. Copiază .env.example în .env și completează-l.")
-    name = os.getenv("ARCGIS_SERVICE_NAME") or "civicmap_reports"
-    client = ArcGISClient(os.getenv("ARCGIS_PORTAL_URL") or "https://www.arcgis.com", api_key)
-
-    username = client.username()
-    print(f"Autentificat ca {username}.")
+    client, username, name = connect()
     if command == "check":
         return
     if command == "create":
