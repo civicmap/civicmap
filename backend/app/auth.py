@@ -58,6 +58,9 @@ def _body():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         abort(400, "Corpul cererii trebuie să fie un obiect JSON.")
+    # Postgres refuză \x00 în text, iar eroarea ar ieși 500.
+    if any(isinstance(value, str) and "\x00" in value for value in data.values()):
+        abort(400, "Textul nu poate conține caracterul nul.")
     email = data.get("email")
     return (email.strip().lower() if isinstance(email, str) else email), data.get("password")
 

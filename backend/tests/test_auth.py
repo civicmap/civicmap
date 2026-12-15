@@ -56,6 +56,9 @@ def test_register_validation(client):
     assert register(client, name="   ").status_code == 400
     assert register(client, name="a" * 101).status_code == 400
     assert register(client, name=None).status_code == 400
+    assert register(client, name="Ana\x00").status_code == 400
+    assert register(client, email="ana\x00@example.com").status_code == 400
+    assert login(client, email="ana\x00@example.com").status_code == 400
     assert client.post("/api/auth/register", data="x").status_code == 400
     assert client.post("/api/auth/register", json=[1]).status_code == 400
 

@@ -8,7 +8,7 @@ services:
       # Rulat doar când volumul pgdata e gol (vezi backend/README.md).
       - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s
@@ -23,7 +23,7 @@ services:
     volumes:
       - ./backend:/app
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     depends_on:
       db:
         condition: service_healthy
@@ -45,7 +45,7 @@ services:
       - frontend_node_modules:/app/node_modules
       - frontend_angular_cache:/app/.angular
     ports:
-      - "4200:4200"
+      - "127.0.0.1:4200:4200"
     depends_on:
       - backend
 
