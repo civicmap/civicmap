@@ -92,3 +92,26 @@ def test_create_admin_command(app):
     res = runner.invoke(args=["create-admin", "admin@example.com"], input=f"{PASSWORD}\n{PASSWORD}\n")
     assert res.exit_code != 0
     assert "Există deja" in res.output
+
+
+def test_login_checks_a_hash_even_for_unknown_email(client, monkeypatch):
+    import app.auth
+
+    checked = []
+    real_check = app.auth.check_password_hash
+
+    def spy(pwhash, password):
+        checked.append(pwhash)
+        return real_check(pwhash, password)
+
+    monkeypatch.setattr(app.auth, "check_password_hash", spy)
+    register(client)
+
+    assert login(client, email="nimeni@example.com").status_code == 401
+    assert login(client, email=None).status_code == 401
+    assert checked == [app.auth.DUMMY_HASH, app.auth.DUMMY_HASH]
+
+    assert login(client, password="alta-parola").status_code == 401
+    assert login(client, password=None).status_code == 401
+    assert login(client).status_code == 200
+    assert len(checked) == 5 and app.auth.DUMMY_HASH not in checked[2:]

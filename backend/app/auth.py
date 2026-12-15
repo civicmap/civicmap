@@ -1,6 +1,7 @@
 """Înregistrare, autentificare și utilizatorul curent: /api/auth."""
 
 import re
+import secrets
 from functools import wraps
 
 from flask import Blueprint, abort, jsonify, request
@@ -12,6 +13,7 @@ from flask_jwt_extended import (
     verify_jwt_in_request,
 )
 from sqlalchemy.exc import IntegrityError
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db, jwt
 from .models import ROLE_ADMIN, User
@@ -21,6 +23,8 @@ bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD = 8
 MAX_PASSWORD = 128
+# Verificat la login pentru email inexistent, ca răspunsul să dureze cât unul cu parolă greșită.
+DUMMY_HASH = generate_password_hash(secrets.token_hex(16))
 
 
 def credentials_problem(email, password):
@@ -73,8 +77,11 @@ def register():
 def login():
     email, password = _body()
     user = db.session.scalar(db.select(User).filter_by(email=email)) if isinstance(email, str) else None
-    # Același răspuns pentru email inexistent și parolă greșită.
-    if user is None or not isinstance(password, str) or not user.check_password(password):
+    password = password if isinstance(password, str) else ""
+    # Hash-ul se verifică mereu: același răspuns și același timp pentru email inexistent
+    # și parolă greșită, deci nu se poate afla ce conturi există.
+    password_ok = check_password_hash(user.password_hash if user else DUMMY_HASH, password)
+    if user is None or not password_ok:
         abort(401, "Email sau parolă greșită.")
     token = create_access_token(identity=user.id, additional_claims={"role": user.role})
     return jsonify(access_token=token, user=user.to_dict())
