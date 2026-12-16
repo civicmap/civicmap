@@ -1,5 +1,4 @@
-// Contractul de date cu Feature Layer-ul (T27) și view-ul public (T28).
-// Codurile și numele câmpurilor trebuie să fie identice cu cele din ArcGIS.
+// Contractul de date cu backend-ul. Codurile sunt cele din backend/feature_layer/schema.py.
 
 export const REPORT_STATUSES = {
   NOUA: 'Nouă',
@@ -20,13 +19,13 @@ export const REPORT_CATEGORIES = {
 export type ReportStatus = keyof typeof REPORT_STATUSES;
 export type ReportCategory = keyof typeof REPORT_CATEGORIES;
 
-// Singurele statusuri care apar pe harta publică.
-export const PUBLIC_STATUSES: readonly ReportStatus[] = ['VALIDATA', 'IN_LUCRU', 'REZOLVATA'];
-
-// Câmpurile view-ului public. `user_id` nu trebuie să apară aici.
-export interface PublicReportAttributes {
+// O raportare din `GET /api/reports`: doar VALIDATA, IN_LUCRU sau REZOLVATA, fără `user_id`.
+export interface PublicReport {
+  id: string;
   category: ReportCategory;
   status: ReportStatus;
   description: string;
-  created_at: number; // milisecunde, ca în câmpurile de tip dată din ArcGIS
+  created_at: number; // milisecunde UTC
+  longitude: number;
+  latitude: number;
 }

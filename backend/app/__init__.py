@@ -33,15 +33,19 @@ def create_app(test_config=None):
             raise RuntimeError("Lipsește JWT_SECRET_KEY: copiați .env.example ca .env.")
         app.config["JWT_SECRET_KEY"] = os.environ["JWT_SECRET_KEY"]
         app.config["SQLALCHEMY_DATABASE_URI"] = _database_url()
+        # Opționale: fără ele merge restul API-ului, dar nu și harta.
+        app.config["ARCGIS_VIEW_URL"] = os.environ.get("ARCGIS_VIEW_URL")
+        app.config["ARCGIS_API_KEY"] = os.environ.get("ARCGIS_API_KEY")
     else:
         app.config.update(test_config)
 
     db.init_app(app)
     jwt.init_app(app)
 
-    from . import auth, cli
+    from . import auth, cli, reports
 
     app.register_blueprint(auth.bp)
+    app.register_blueprint(reports.bp)
     cli.register(app)
 
     @app.errorhandler(HTTPException)

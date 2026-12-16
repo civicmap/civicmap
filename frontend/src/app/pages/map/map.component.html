@@ -2,8 +2,6 @@
   <arcgis-zoom slot="top-left"></arcgis-zoom>
 </arcgis-map>
 
-@if (layerFailed()) {
-  <p class="notice error" role="alert">Raportările nu au putut fi încărcate.</p>
-} @else if (usesMockData) {
-  <p class="notice">Date de test</p>
+@if (loadFailed()) {
+  <p class="notice" role="alert">Raportările nu au putut fi încărcate.</p>
 }
