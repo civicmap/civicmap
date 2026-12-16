@@ -1,0 +1,7 @@
+<arcgis-map [map]="map" [center]="center" [zoom]="zoom">
+  <arcgis-zoom slot="top-left"></arcgis-zoom>
+</arcgis-map>
+
+@if (loadFailed()) {
+  <p class="notice" role="alert">Raportările nu au putut fi încărcate.</p>
+}

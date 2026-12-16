@@ -60,7 +60,11 @@ Toate erorile au forma `{"error": "mesaj"}`.
 | POST | `/api/auth/register` | `{name, email, password}` | 201 `{user}`; 400 date invalide; 409 email existent |
 | POST | `/api/auth/login` | `{email, password}` | 200 `{access_token, user}`; 401 |
 | GET | `/api/auth/me` | — | 200 `{user}`; 401 |
+| GET | `/api/reports` | — | 200 `{reports}`; 502 ArcGIS nu răspunde; 503 lipsește configurarea |
 
+- `/api/reports` este public și dă raportările pentru hartă, citite din view-ul ArcGIS (T28):
+  `{id, category, status, description, created_at, longitude, latitude}`. `id` este GlobalID-ul, iar
+  `created_at` este în milisecunde. Are nevoie de `ARCGIS_VIEW_URL` și `ARCGIS_API_KEY` în `.env`.
 - Email-ul se salvează cu litere mici. Parola are între 8 și 128 de caractere.
 - Token-ul se trimite ca `Authorization: Bearer <token>` și este valabil 8 ore. Nu există refresh
   token: la expirare, utilizatorul se autentifică din nou. Logout-ul înseamnă că frontend-ul șterge token-ul.

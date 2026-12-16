@@ -54,8 +54,16 @@
             ],
             "styles": [
               "@angular/material/prebuilt-themes/azure-blue.css",
+              "@esri/calcite-components/main.css",
+              "@arcgis/map-components/main.css",
+              "@arcgis/core/assets/esri/themes/light/main.css",
               "src/styles.scss"
-            ]
+            ],
+            "loader": {
+              ".woff": "file",
+              ".woff2": "file",
+              ".ttf": "file"
+            }
           },
           "configurations": {
             "production": {

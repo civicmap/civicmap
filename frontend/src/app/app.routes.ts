@@ -8,8 +8,8 @@ export const routes: Routes = [
   {
     path: 'harta',
     title: 'Hartă | CivicMAP',
-    component: PlaceholderComponent,
-    data: { heading: 'Hartă' },
+    // ArcGIS este o bibliotecă mare, deci se încarcă doar pe pagina cu harta.
+    loadComponent: () => import('./pages/map/map.component').then((m) => m.MapComponent),
   },
   {
     path: 'raporteaza',
