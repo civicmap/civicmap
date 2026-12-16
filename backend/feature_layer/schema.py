@@ -22,6 +22,9 @@ CATEGORIES = {
 }
 
 DEFAULT_STATUS = "NOUA"
+# Ce expune view-ul citit de hartă, prin backend (T28). `user_id` nu trebuie să apară aici.
+PUBLIC_STATUSES = ("VALIDATA", "IN_LUCRU", "REZOLVATA")
+PUBLIC_FIELDS = ("OBJECTID", "category", "status", "description", "created_at")
 CAPABILITIES = "Create,Delete,Query,Update,Editing"
 
 WEB_MERCATOR = {"wkid": 102100, "latestWkid": 3857}

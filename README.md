@@ -1,5 +1,14 @@
 # civicmap
 
+## Pornire
+
+```bash
+cp backend/.env.example backend/.env   # o singură dată
+docker compose up --build
+```
+
+Frontend: http://localhost:4200. Detalii despre backend și API în [backend/README.md](backend/README.md).
+
 ## Branch-uri
 
 Fiecare task are branch-ul lui, pornit din `main`, cu numele `TXY-TASK_NAME`:
